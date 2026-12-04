@@ -1,15 +1,31 @@
-name: Ledger CI
+name: Ledger CI/CD
 
 on:
   push:
+    branches:
+      - '**'
+    tags:
+      - 'v*'
   pull_request:
+    branches:
+      - main
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    name: Build and verify (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - windows-latest
 
     steps:
       - name: Checkout source code
@@ -22,8 +38,102 @@ jobs:
           java-version: '21'
           cache: gradle
 
+      - name: Determine application version
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="0.1.0-SNAPSHOT"
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
       - name: Grant execution permission
+        if: runner.os == 'Linux'
         run: chmod +x gradlew
 
-      - name: Build and test
-        run: ./gradlew clean build
+      - name: Build and verify on Linux
+        if: runner.os == 'Linux'
+        run: |
+          ./gradlew clean build distZip \
+            -PreleaseVersion="$VERSION" --no-daemon
+
+      - name: Build and verify on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          .\gradlew.bat clean build distZip `
+            "-PreleaseVersion=$env:VERSION" --no-daemon
+
+      - name: Smoke test on Linux
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          unzip -q "build/distributions/ledger-$VERSION.zip" -d smoke
+          bash "smoke/ledger-$VERSION/bin/ledger" --help
+
+      - name: Smoke test on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Expand-Archive `
+            "build/distributions/ledger-$env:VERSION.zip" `
+            -DestinationPath smoke
+          & ".\smoke\ledger-$env:VERSION\bin\ledger.bat" --help
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+
+      - name: Upload quality reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-reports-${{ matrix.os }}
+          path: |
+            build/reports/tests/
+            build/reports/jacoco/
+            build/reports/detekt/
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Upload application distribution
+        uses: actions/upload-artifact@v4
+        with:
+          name: ledger-distribution-${{ matrix.os }}
+          path: build/distributions/*.zip
+          retention-days: 30
+          if-no-files-found: error
+
+  release:
+    name: Publish versioned release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Download verified distribution
+        uses: actions/download-artifact@v4
+        with:
+          name: ledger-distribution-ubuntu-latest
+          path: release
+
+      - name: Generate SHA-256 checksum
+        working-directory: release
+        run: sha256sum *.zip > SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            release/*.zip \
+            release/SHA256SUMS.txt \
+            --verify-tag \
+            --title "Ledger $GITHUB_REF_NAME" \
+            --generate-notes
