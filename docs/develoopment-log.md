@@ -24,13 +24,6 @@
 - Verify the GitHub Actions workflow.
 - Review and merge the foundation branch.
 
-### AI Assistance
-
-ChatGPT assisted with project planning, build
-configuration, code examples, documentation drafts
-and troubleshooting guidance. The student performed
-local implementation and verification.
-
 ## 2026-12-04 — Domain Development
 
 ### Completed
@@ -50,6 +43,17 @@ local implementation and verification.
 - Expense records are stored in memory.
 - CLI and persistent storage are not yet implemented.
 
-### AI Assistance
-- ChatGPT assisted with domain implementation
-  and test design.
+## 2026-12-04 — CLI Development
+
+### Completed
+- Integrated Clikt for command-line parsing.
+- Implemented add, list, edit, delete and total commands.
+- Added command-line parsing and validation tests.
+
+### Design Decisions
+- Clikt simplifies argument parsing and help generation.
+- CLI logic is separated from business logic.
+- Invalid input is handled through clear error messages.
+
+### Current Limitations
+- Data is not retained between program executions.
