@@ -2,7 +2,9 @@ package com.tevnei.ledger.cli
 
 import com.github.ajalt.clikt.testing.test
 import com.tevnei.ledger.service.ExpenseService
-import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.math.BigDecimal
 

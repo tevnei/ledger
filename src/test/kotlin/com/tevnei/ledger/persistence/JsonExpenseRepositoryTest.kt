@@ -3,7 +3,10 @@ package com.tevnei.ledger.persistence
 import com.tevnei.ledger.domain.Category
 import com.tevnei.ledger.domain.Expense
 import com.tevnei.ledger.service.ExpenseService
-import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.IOException

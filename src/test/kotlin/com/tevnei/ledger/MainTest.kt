@@ -2,7 +2,8 @@ package com.tevnei.ledger
 
 import com.github.ajalt.clikt.testing.test
 import com.tevnei.ledger.cli.LedgerCommand
-import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class MainTest {

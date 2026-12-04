@@ -10,6 +10,7 @@ import com.tevnei.ledger.domain.Category
 import com.tevnei.ledger.service.ExpenseService
 import java.time.LocalDate
 import java.util.UUID
+import com.github.ajalt.clikt.core.CliktError
 
 class LedgerCommand(
     service: ExpenseService = ExpenseService()
@@ -21,7 +22,9 @@ class LedgerCommand(
             ListCommand(service),
             DeleteCommand(service),
             EditCommand(service),
-            TotalCommand(service)
+            TotalCommand(service),
+            SummaryCommand(service),
+            HistoryCommand(service)
         )
     }
 
@@ -50,9 +53,9 @@ private class AddCommand(
             echo("Expense added successfully.")
             echo("ID: ${expense.id}")
         } catch (e: IllegalArgumentException) {
-            throw UsageError(e.message ?: "Invalid input")
+            throw CliktError(e.message ?: "Invalid input", cause = e)
         } catch (e: java.time.DateTimeException) {
-            throw UsageError("Invalid date. Use YYYY-MM-DD.")
+            throw CliktError("Invalid date. Use YYYY-MM-DD.", cause = e)
         }
     }
 }
@@ -71,7 +74,7 @@ private class ListCommand(
                 )
             } ?: service.list()
         } catch (e: IllegalArgumentException) {
-            throw UsageError("Invalid category.")
+            throw CliktError("Invalid category.", cause = e)
         }
 
         if (expenses.isEmpty()) {
@@ -98,7 +101,7 @@ private class DeleteCommand(
         val uuid = try {
             UUID.fromString(id)
         } catch (e: IllegalArgumentException) {
-            throw UsageError("Invalid expense ID.")
+            throw CliktError("Invalid expense ID.", cause = e)
         }
 
         if (service.delete(uuid)) {
@@ -130,11 +133,11 @@ private class EditCommand(
             )
             echo("Expense updated successfully.")
         } catch (e: IllegalArgumentException) {
-            throw UsageError(e.message ?: "Invalid input")
+            throw CliktError(e.message ?: "Invalid input", cause = e)
         } catch (e: NoSuchElementException) {
-            throw UsageError("Expense not found.")
+            throw CliktError("Expense not found.", cause = e)
         } catch (e: java.time.DateTimeException) {
-            throw UsageError("Invalid date. Use YYYY-MM-DD.")
+            throw CliktError("Invalid date. Use YYYY-MM-DD.", cause = e)
         }
     }
 }
