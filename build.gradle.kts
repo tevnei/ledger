@@ -15,6 +15,7 @@ dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     implementation("com.github.ajalt.clikt:clikt:5.0.3")
+    implementation("com.google.code.gson:gson:2.11.0")
 }
 
 kotlin {

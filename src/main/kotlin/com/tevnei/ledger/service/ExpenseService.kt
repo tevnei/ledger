@@ -2,13 +2,29 @@ package com.tevnei.ledger.service
 
 import com.tevnei.ledger.domain.Category
 import com.tevnei.ledger.domain.Expense
+import com.tevnei.ledger.persistence.ExpenseRepository
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.util.UUID
 
-class ExpenseService {
-
+class ExpenseService(
+    private val repository: ExpenseRepository? = null
+) {
     private val expenses = LinkedHashMap<UUID, Expense>()
+
+    init {
+        repository?.load()?.forEach {
+            expenses[it.id] = it
+        }
+    }
+
+    private fun applyChanges(
+        updated: LinkedHashMap<UUID, Expense>
+    ) {
+        repository?.save(updated.values.toList())
+        expenses.clear()
+        expenses.putAll(updated)
+    }
 
     fun add(
         amount: BigDecimal,
@@ -23,7 +39,10 @@ class ExpenseService {
             note = note
         )
 
-        expenses[expense.id] = expense
+        val updated = LinkedHashMap(expenses)
+        updated[expense.id] = expense
+        applyChanges(updated)
+
         return expense
     }
 
@@ -36,7 +55,15 @@ class ExpenseService {
     }
 
     fun delete(id: UUID): Boolean {
-        return expenses.remove(id) != null
+        if (!expenses.containsKey(id)) {
+            return false
+        }
+
+        val updated = LinkedHashMap(expenses)
+        updated.remove(id)
+        applyChanges(updated)
+
+        return true
     }
 
     fun update(
@@ -51,15 +78,18 @@ class ExpenseService {
                 "Expense not found: $id"
             )
 
-        val updated = existing.copy(
+        val expense = existing.copy(
             amount = amount,
             category = category,
             date = date,
             note = note
         )
 
-        expenses[id] = updated
-        return updated
+        val updated = LinkedHashMap(expenses)
+        updated[id] = expense
+        applyChanges(updated)
+
+        return expense
     }
 
     fun filterByCategory(category: Category): List<Expense> {
