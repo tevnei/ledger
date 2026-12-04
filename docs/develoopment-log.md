@@ -76,3 +76,29 @@
 ### Current Limitations
 - Concurrent file modifications are not supported.
 - Monthly reporting has not yet been implemented.
+
+## 2026-12-04 — Quality Engineering
+
+### Completed
+- Integrated JaCoCo code coverage reporting.
+- Integrated Detekt static analysis into the Gradle build.
+- Resolved all 37 initial static analysis findings.
+- Refactored exception handling and named constants.
+- Added targeted CLI and persistence validation tests.
+- Verified all 59 test cases successfully.
+
+### Quality Results
+- Test success rate: 100%.
+- Instruction coverage: 95%.
+- Line coverage: 93.4%.
+- Branch coverage: 86%.
+- Static analysis findings: 0.
+
+### Design Decisions
+- Addressed static analysis findings without disabling rules.
+- Prioritised meaningful behavioural and boundary tests.
+- Integrated quality checks into the automated build.
+
+### Current Limitations
+- The application entry point is not directly covered by tests.
+- Some defensive error-handling branches remain untested.

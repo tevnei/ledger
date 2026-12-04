@@ -13,6 +13,8 @@ import java.nio.file.StandardCopyOption
 import java.nio.file.AtomicMoveNotSupportedException
 import java.time.LocalDate
 import java.util.UUID
+import com.google.gson.JsonParseException
+import java.time.DateTimeException
 
 class JsonExpenseRepository(
     private val file: Path
@@ -36,7 +38,18 @@ class JsonExpenseRepository(
 
             val expenses = array.map { element ->
                 val obj = element.asJsonObject
+                val fields = listOf(
+                    "id", "amount", "category", "date", "note"
+                )
 
+                require(fields.all { field ->
+                    val value = obj.get(field)
+                    value != null &&
+                            value.isJsonPrimitive &&
+                            value.asJsonPrimitive.isString
+                }) {
+                    "Missing or invalid expense fields."
+                }
                 Expense(
                     id = UUID.fromString(obj.get("id").asString),
                     amount = obj.get("amount").asString.toBigDecimal(),
@@ -53,8 +66,14 @@ class JsonExpenseRepository(
             }
 
             return expenses
-        } catch (e: RuntimeException) {
+        } catch (e: JsonParseException) {
+            throw IOException("Invalid JSON data: $file", e)
+        } catch (e: IllegalArgumentException) {
             throw IOException("Invalid expense data: $file", e)
+        } catch (e: DateTimeException) {
+            throw IOException("Invalid expense date: $file", e)
+        } catch (e: IllegalStateException) {
+            throw IOException("Invalid JSON structure: $file", e)
         }
     }
 
@@ -93,11 +112,16 @@ class JsonExpenseRepository(
                     StandardCopyOption.ATOMIC_MOVE
                 )
             } catch (e: AtomicMoveNotSupportedException) {
-                Files.move(
-                    temp,
-                    target,
-                    StandardCopyOption.REPLACE_EXISTING
-                )
+                try {
+                    Files.move(
+                        temp,
+                        target,
+                        StandardCopyOption.REPLACE_EXISTING
+                    )
+                } catch (fallbackError: IOException) {
+                    fallbackError.addSuppressed(e)
+                    throw fallbackError
+                }
             }
         } finally {
             Files.deleteIfExists(temp)
