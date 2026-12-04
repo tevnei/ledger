@@ -6,8 +6,8 @@ plugins {
 }
 
 group = "com.tevnei.ledger"
-version = "0.1.0-SNAPSHOT"
-
+version = providers.gradleProperty("releaseVersion")
+    .getOrElse("0.1.0-SNAPSHOT")
 repositories {
     mavenCentral()
 }
@@ -58,4 +58,29 @@ detekt {
 tasks.check {
     dependsOn(tasks.jacocoTestReport)
     dependsOn(tasks.detekt)
+}
+tasks.jacocoTestCoverageVerification {
+    dependsOn(tasks.test)
+
+    violationRules {
+        rule {
+            limit {
+                counter = "LINE"
+                value = "COVEREDRATIO"
+                minimum = "0.90".toBigDecimal()
+            }
+        }
+
+        rule {
+            limit {
+                counter = "BRANCH"
+                value = "COVEREDRATIO"
+                minimum = "0.80".toBigDecimal()
+            }
+        }
+    }
+}
+
+tasks.check {
+    dependsOn(tasks.jacocoTestCoverageVerification)
 }
