@@ -30,3 +30,26 @@ ChatGPT assisted with project planning, build
 configuration, code examples, documentation drafts
 and troubleshooting guidance. The student performed
 local implementation and verification.
+
+## 2026-12-04 — Domain Development
+
+### Completed
+- Implemented the Expense data model.
+- Defined expense categories using an enum.
+- Implemented expense management operations.
+- Added unit tests and parameterized tests.
+
+### Design Decisions
+- BigDecimal ensures accurate monetary calculations.
+- UUID provides unique expense identifiers.
+- LinkedHashMap supports efficient lookup while
+  preserving insertion order.
+- Business logic is separated from user interaction.
+
+### Current Limitations
+- Expense records are stored in memory.
+- CLI and persistent storage are not yet implemented.
+
+### AI Assistance
+- ChatGPT assisted with domain implementation
+  and test design.
