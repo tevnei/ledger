@@ -57,3 +57,22 @@
 
 ### Current Limitations
 - Data is not retained between program executions.
+
+## 2026-12-04 — Data Persistence
+
+### Completed
+- Implemented the ExpenseRepository interface.
+- Implemented JSON-based persistent storage using Gson.
+- Integrated persistent storage with the expense service.
+- Added seven persistence and error-handling tests.
+
+### Design Decisions
+- Repository abstraction separates storage from business logic.
+- Monetary values are stored as strings to preserve precision.
+- Temporary files and atomic replacement reduce data corruption risks.
+- User data is stored outside the project directory.
+- Failed storage operations do not modify the service state.
+
+### Current Limitations
+- Concurrent file modifications are not supported.
+- Monthly reporting has not yet been implemented.
